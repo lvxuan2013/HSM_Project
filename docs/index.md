@@ -34,8 +34,8 @@ python -m uvicorn hsm_server.main:app --host 0.0.0.0 --port 8000
 | 普通用户 | tenant-1 | user1 | pin-111 |
 | 管理员/审计 | tenant-1 | auditor1 | pin-audit-1 |
 
-## 仓库
+## 部署说明
 
-源代码与测试见 [GitHub 仓库](https://github.com/YOUR_USERNAME/HSM_Project)。
+- [GitHub 提交与 Pages 部署](GITHUB_PAGES.md)
 
-> 说明：GitHub Pages 仅托管**文档站点**；FastAPI 服务需在本地或云主机运行。
+> GitHub Pages 仅托管**文档站点**；FastAPI 服务需在本地或云主机运行。
