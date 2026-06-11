@@ -1,0 +1,212 @@
+{% extends "base.html" %}
+{% block title %}云 HSM 功能测试{% endblock %}
+{% block content %}
+  <h1>功能测试（普通用户）</h1>
+
+  <div class="section">
+    <h2>1. 16 进制明文密钥注入</h2>
+    <form method="post" action="/web/user">
+      <input type="hidden" name="action" value="import_hex_key" />
+      <label>密钥（16 进制，如 AES-256 为 64 位十六进制）
+        <input type="text" name="key_hex" placeholder="例如 0123456789abcdef..." style="width:100%;" />
+      </label>
+      <label>算法
+        <select name="algorithm">
+          <option value="AES-256-GCM">AES-256-GCM</option>
+          <option value="AES-128-GCM">AES-128-GCM</option>
+          <option value="AES-256-CBC">AES-256-CBC</option>
+          <option value="TDES-CBC">TDES-CBC</option>
+        </select>
+      </label>
+      <label>标签 <input type="text" name="label" value="injected-key" /></label>
+      <button type="submit">注入密钥 (ImportKey)</button>
+    </form>
+  </div>
+
+  <div class="section">
+    <h2>2. 生成对称密钥 / 密钥对</h2>
+    <form method="post" action="/web/user" style="display:inline-block; margin-right:12px;">
+      <input type="hidden" name="action" value="generate_data_key" />
+      <label>标签 <input type="text" name="label" value="data-key" /></label>
+      <button type="submit">生成 AES 密钥</button>
+    </form>
+    <form method="post" action="/web/user" style="display:inline-block; margin-right:12px;">
+      <input type="hidden" name="action" value="generate_key_pair_rsa" />
+      <label>RSA 位数 <select name="rsa_bits"><option value="2048">2048</option><option value="3072">3072</option></select></label>
+      <label>标签 <input type="text" name="label" value="rsa-key" /></label>
+      <button type="submit">生成 RSA 密钥对</button>
+    </form>
+    <form method="post" action="/web/user" style="display:inline-block;">
+      <input type="hidden" name="action" value="generate_key_pair_ec" />
+      <label>曲线 <select name="curve"><option value="P-256">P-256</option><option value="P-384">P-384</option></select></label>
+      <label>标签 <input type="text" name="label" value="ec-key" /></label>
+      <button type="submit">生成 EC 密钥对</button>
+    </form>
+  </div>
+
+  <div class="section">
+    <h2>3. 对称加解密（AES-GCM / AES-CBC / TDES-CBC）</h2>
+    <form method="post" action="/web/user">
+      <input type="hidden" name="action" value="encrypt" />
+      <label>密钥句柄 <input type="text" name="key_handle" placeholder="k-..." /></label>
+      <label>算法/模式
+        <select name="algorithm">
+          <option value="AES-256-GCM">AES-256-GCM</option>
+          <option value="AES-128-GCM">AES-128-GCM</option>
+          <option value="AES-256-CBC">AES-256-CBC</option>
+          <option value="TDES-CBC">TDES-CBC</option>
+        </select>
+      </label>
+      <label>明文（Base64）<input type="text" name="plaintext_b64" placeholder="例如 aGVsbG8= 表示 hello" /></label>
+      <button type="submit">加密</button>
+    </form>
+    <form method="post" action="/web/user">
+      <input type="hidden" name="action" value="decrypt" />
+      <label>密钥句柄 <input type="text" name="key_handle" placeholder="k-..." /></label>
+      <label>算法 <select name="algorithm">
+        <option value="AES-256-GCM">AES-256-GCM</option>
+        <option value="AES-256-CBC">AES-256-CBC</option>
+        <option value="TDES-CBC">TDES-CBC</option>
+      </select></label>
+      <label>密文（Base64）<input type="text" name="ciphertext_b64" /></label>
+      <label>IV（Base64）<input type="text" name="iv_b64" /></label>
+      <label>Tag（Base64，GCM 必填）<input type="text" name="tag_b64" /></label>
+      <button type="submit">解密</button>
+    </form>
+  </div>
+
+  <div class="section">
+    <h2>4. RSA 加解密（RSA-OAEP）</h2>
+    <p style="font-size:13px; color:#6b7280;">加密用公钥句柄，解密用私钥句柄。</p>
+    <form method="post" action="/web/user">
+      <input type="hidden" name="action" value="encrypt" />
+      <input type="hidden" name="algorithm" value="RSA-OAEP" />
+      <label>公钥句柄 <input type="text" name="key_handle" placeholder="加密用公钥" /></label>
+      <label>明文（Base64，长度受 RSA 模长限制）<input type="text" name="plaintext_b64" /></label>
+      <button type="submit">RSA 加密</button>
+    </form>
+    <form method="post" action="/web/user">
+      <input type="hidden" name="action" value="decrypt" />
+      <input type="hidden" name="algorithm" value="RSA-OAEP" />
+      <label>私钥句柄 <input type="text" name="key_handle" placeholder="解密用私钥" /></label>
+      <label>密文（Base64）<input type="text" name="ciphertext_b64" /></label>
+      <button type="submit">RSA 解密</button>
+    </form>
+  </div>
+
+  <div class="section">
+    <h2>5. 摘要</h2>
+    <form method="post" action="/web/user">
+      <input type="hidden" name="action" value="digest" />
+      <label>算法 <select name="digest_algorithm">
+        <option value="SHA-256">SHA-256</option>
+        <option value="SHA-384">SHA-384</option>
+        <option value="SHA-512">SHA-512</option>
+      </select></label>
+      <label>数据（Base64）<input type="text" name="data_b64" placeholder="例如 aGVsbG8=" /></label>
+      <button type="submit">计算摘要</button>
+    </form>
+  </div>
+
+  <div class="section">
+    <h2>6. MAC：HMAC / CMAC（CBC-MAC）</h2>
+    <form method="post" action="/web/user">
+      <input type="hidden" name="action" value="mac" />
+      <label>对称密钥句柄 <input type="text" name="key_handle" /></label>
+      <label>算法 <select name="algorithm">
+        <option value="HMAC-SHA256">HMAC-SHA256</option>
+        <option value="HMAC-SHA384">HMAC-SHA384</option>
+        <option value="AES-CMAC">AES-CMAC</option>
+      </select></label>
+      <label>数据（Base64）<input type="text" name="data_b64" /></label>
+      <button type="submit">计算 MAC</button>
+    </form>
+    <form method="post" action="/web/user">
+      <input type="hidden" name="action" value="verify_mac" />
+      <label>密钥句柄 <input type="text" name="key_handle" /></label>
+      <label>算法 <select name="algorithm"><option value="HMAC-SHA256">HMAC-SHA256</option><option value="AES-CMAC">AES-CMAC</option></select></label>
+      <label>数据（Base64）<input type="text" name="data_b64" /></label>
+      <label>MAC（Base64）<input type="text" name="mac_b64" /></label>
+      <button type="submit">验证 MAC</button>
+    </form>
+  </div>
+
+  <div class="section">
+    <h2>7. ECC / RSA 签名与验签</h2>
+    <form method="post" action="/web/user">
+      <input type="hidden" name="action" value="sign" />
+      <label>私钥句柄 <input type="text" name="key_handle" /></label>
+      <label>算法 <select name="algorithm"><option value="ECDSA">ECDSA</option><option value="RSA-PSS">RSA-PSS</option></select></label>
+      <label>数据或摘要（Base64）<input type="text" name="data_b64" /></label>
+      <button type="submit">签名</button>
+    </form>
+    <form method="post" action="/web/user">
+      <input type="hidden" name="action" value="verify" />
+      <label>公钥句柄 <input type="text" name="key_handle" /></label>
+      <label>算法 <select name="algorithm"><option value="ECDSA">ECDSA</option></select></label>
+      <label>数据（Base64）<input type="text" name="data_b64" /></label>
+      <label>签名（Base64）<input type="text" name="signature_b64" /></label>
+      <button type="submit">验签</button>
+    </form>
+  </div>
+
+  <div class="section">
+    <h2>8. 密文密钥导出 / 导入</h2>
+    <form method="post" action="/web/user">
+      <input type="hidden" name="action" value="wrap_key" />
+      <label>数据密钥句柄 <input type="text" name="key_handle" /></label>
+      <label>KEK 句柄 <input type="text" name="kek_handle" /></label>
+      <button type="submit">封装密钥 (WrapKey)</button>
+    </form>
+    <form method="post" action="/web/user">
+      <input type="hidden" name="action" value="unwrap_key" />
+      <label>KEK 句柄 <input type="text" name="kek_handle" /></label>
+      <label>导入后标签 <input type="text" name="label" value="imported-key" /></label>
+      <label>密文密钥 blob <textarea name="wrapped_key_blob" placeholder="粘贴 wrapped_key_blob"></textarea></label>
+      <button type="submit">解封导入 (UnwrapKey)</button>
+    </form>
+  </div>
+
+  <div class="section">
+    <h2>9. 证书：存储 / 签发 / 列举 / 查询</h2>
+    <form method="post" action="/web/user">
+      <input type="hidden" name="action" value="store_cert" />
+      <label>证书（Base64 DER）<textarea name="cert_b64" placeholder="PEM 去头尾后 Base64 或 DER 的 Base64"></textarea></label>
+      <label>主体 <input type="text" name="subject_name" value="CN=stored" /></label>
+      <label>关联密钥句柄（可选）<input type="text" name="key_handle" /></label>
+      <button type="submit">存储证书</button>
+    </form>
+    <form method="post" action="/web/user">
+      <input type="hidden" name="action" value="sign_cert" />
+      <label>CA 私钥句柄 <input type="text" name="ca_key_handle" /></label>
+      <label>待签发公钥句柄 <input type="text" name="public_key_handle" /></label>
+      <label>主体名 <input type="text" name="subject_name" value="CN=user" /></label>
+      <label>有效期（天）<input type="text" name="validity_days" value="365" /></label>
+      <button type="submit">签发证书 (SignCertificateRequest)</button>
+    </form>
+    <form method="post" action="/web/user" style="display:inline-block; margin-right:8px;">
+      <input type="hidden" name="action" value="list_certs" />
+      <button type="submit">列举证书</button>
+    </form>
+    <form method="post" action="/web/user" style="display:inline-block;">
+      <input type="hidden" name="action" value="get_cert" />
+      <label>证书 ID <input type="text" name="cert_id" /></label>
+      <button type="submit">查询证书</button>
+    </form>
+  </div>
+
+  <div class="section">
+    <h2>10. 列举密钥</h2>
+    <form method="post" action="/web/user">
+      <input type="hidden" name="action" value="list_keys" />
+      <button type="submit">ListKeys</button>
+    </form>
+  </div>
+
+  {% if result %}
+    <div class="section">
+      <h2>最近一次操作结果</h2>
+      <div class="result">{{ result | tojson(indent=2) }}</div>
+    </div>
+  {% endif %}
+{% endblock %}

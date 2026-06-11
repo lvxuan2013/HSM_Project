@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}云 HSM 管理员{% endblock %}
+{% block content %}
+  <h1>管理员功能</h1>
+  <div class="section">
+    <h2>生成 KEK（密钥加密密钥）</h2>
+    <form method="post" action="/web/admin/generate_kek">
+      <label>KEK 标签
+        <input type="text" name="label" value="kek-admin" />
+      </label>
+      <button type="submit">生成 KEK</button>
+    </form>
+  </div>
+
+  {% if result %}
+    <div class="section">
+      <h2>最近一次操作结果</h2>
+      <div class="result">{{ result | tojson(indent=2) }}</div>
+    </div>
+  {% endif %}
+{% endblock %}
+

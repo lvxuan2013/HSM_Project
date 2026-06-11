@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}云 HSM 登录{% endblock %}
+{% block content %}
+  <h1>登录云 HSM 控制台</h1>
+  {% if error %}
+    <div class="error">{{ error }}</div>
+  {% endif %}
+  <form method="post" action="/web/login">
+    <label>租户 ID
+      <input type="text" name="tenant_id" value="tenant-1" required />
+    </label>
+    <label>用户 ID
+      <input type="text" name="user_id" value="user1" required />
+    </label>
+    <label>PIN / 密码
+      <input type="password" name="pin" required />
+    </label>
+    <button type="submit">登录</button>
+  </form>
+  <p style="font-size: 13px; color: #6b7280;">演示账户：tenant-1 / user1 / pin-111；审计管理员：tenant-1 / auditor1 / pin-audit-1。</p>
+{% endblock %}
+
