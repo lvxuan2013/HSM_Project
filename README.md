@@ -2,7 +2,7 @@
 
 依据 [云HSM设计方案](docs/云HSM设计方案.md) 与 [云HSM用户使用指导](docs/云HSM用户使用指导.md) 实现的云 HSM 服务端与测试。
 
-**在线文档（GitHub Pages）**：推送至 GitHub 并启用 Pages 后，访问 `https://<你的用户名>.github.io/HSM_Project/`（仓库名以实际为准）。
+**在线文档（GitHub Pages）**：https://lvxuan2013.github.io/HSM_Project/
 
 ## 项目结构
 

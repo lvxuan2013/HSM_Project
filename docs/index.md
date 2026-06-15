@@ -15,7 +15,7 @@ title: 云 HSM 项目
 ## 快速开始（本地运行 API）
 
 ```bash
-git clone https://github.com/YOUR_USERNAME/HSM_Project.git
+git clone https://github.com/lvxuan2013/HSM_Project.git
 cd HSM_Project
 pip install -r requirements.txt
 set PYTHONPATH=src          # Windows

@@ -32,7 +32,7 @@ git push -u origin main
 
    `https://<你的用户名>.github.io/<仓库名>/`
 
-   例如：`https://octocat.github.io/HSM_Project/`
+   例如：`https://lvxuan2013.github.io/HSM_Project/`
 
 ### 站点内容
 
